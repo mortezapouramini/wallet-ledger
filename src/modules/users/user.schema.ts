@@ -1,8 +1,10 @@
 import z from "zod";
 
+const emailSchema = z.string().trim().toLowerCase().max(255).pipe(z.email());
+
 export const registerUserSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  email: z.string().trim().toLowerCase().pipe(z.email()),
+  email: emailSchema,
 });
 
 export const verifyEmailSchema = z.object({
@@ -12,10 +14,10 @@ export const verifyEmailSchema = z.object({
 
 export const pendingUserSchema = z.object({
   name: z.string(),
-  email: z.string(),
+  email: emailSchema,
 });
 
 export const loginUserSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email()),
+  email: emailSchema,
   password: z.string().min(1).max(128),
 });
