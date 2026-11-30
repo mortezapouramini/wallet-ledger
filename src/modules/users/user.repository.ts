@@ -5,11 +5,10 @@ import { databasePool } from "../../configs/database.config";
 import { appError } from "../../middlewares/errorHandler.middleware";
 
 export const createUser = async (
-  client: PoolClient,
   userData: NewUserRecord,
 ): Promise<User> => {
   try {
-    const newUserResult = await client.query<User>(
+    const newUserResult = await databasePool.query<User>(
       `INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email`,
       [userData.name, userData.email, userData.passwordHash],
     );

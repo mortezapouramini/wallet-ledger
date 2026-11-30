@@ -1,6 +1,7 @@
 import type {
   AccessToken,
   LoginInput,
+  NewUserRecord,
   PendingUserRecord,
   RegisterInput,
   User,
@@ -83,15 +84,13 @@ export const verifyEmailService = async (
   const pendingUser = parsed.data;
   const passwordHash = await argon2.hash(input.password);
 
-  return withTransaction(async (client) => {
-    const user = await createUser(client, {
-      name: pendingUser.name,
-      email: pendingUser.email,
-      passwordHash,
-    });
-    await createAccount(client, user.id);
-    return user;
-  });
+  const newUserData: NewUserRecord = {
+    name: pendingUser.name,
+    email: pendingUser.email,
+    passwordHash,
+  };
+  const user = await createUser(newUserData);
+  return user;
 };
 
 const dummyHash = argon2.hash(crypto.randomBytes(16).toString("hex"));
@@ -108,6 +107,6 @@ export const loginUserService = async (
 
   const isValidPassword = await argon2.verify(passwordHash, userData.password);
   if (!isValidPassword) throw appError("Invalid email or password", 401);
-  const accessToken = signAccessToken({ id: user.id});
+  const accessToken = signAccessToken({ id: user.id });
   return { user, accessToken };
 };
