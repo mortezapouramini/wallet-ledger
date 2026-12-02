@@ -19,7 +19,7 @@ export const registerUser = async (
   res: Response<SuccessResponse<string>>,
 ) => {
   await registerUserService(req.body);
-  sendSuccess(res, `We have sent a verify link to ${req.body.email} `, 200);
+  sendSuccess(res, `After acceptation , we've send a verification link to your email`, 202);
 };
 
 export const verifyEmail = async (

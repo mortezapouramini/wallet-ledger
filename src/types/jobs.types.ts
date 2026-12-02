@@ -1,4 +1,5 @@
 export type VerifyEmailJobData = {
+  name: string;
   email: string;
-  link: string;
+  verificationToken?: string;
 };

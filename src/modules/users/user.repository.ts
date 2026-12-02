@@ -4,9 +4,7 @@ import { DatabaseError } from "pg";
 import { databasePool } from "../../configs/database.config";
 import { appError } from "../../middlewares/errorHandler.middleware";
 
-export const createUser = async (
-  userData: NewUserRecord,
-): Promise<User> => {
+export const createUser = async (userData: NewUserRecord): Promise<User> => {
   try {
     const newUserResult = await databasePool.query<User>(
       `INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email`,
@@ -33,14 +31,6 @@ export const createAccount = async (
     `INSERT INTO accounts (user_id, owner_type , label) VALUES ($1, $2, $3) `,
     [userId, "user", "main"],
   );
-};
-
-export const findUserByEmail = async (email: string): Promise<User | null> => {
-  const result = await databasePool.query<User>(
-    `SELECT id, name, email, password_hash AS "passwordHash" FROM users WHERE email = $1`,
-    [email],
-  );
-  return result.rows[0] || null;
 };
 
 export const findUserWithPasswordByEmail = async (
