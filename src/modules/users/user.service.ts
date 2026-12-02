@@ -76,7 +76,7 @@ export const verifyEmailService = async (
   input: VerifyEmailInput,
 ): Promise<User> => {
   const key = pendingKey(input.token);
-  const [data] = await redis.multi().hGetAll(key).del(key).exec();
+  const data = await redis.hGetAll(key);
   const parsed = pendingUserSchema.safeParse(data);
   if (!parsed.success) {
     throw appError("Invalid or expired link", 400);
@@ -90,6 +90,9 @@ export const verifyEmailService = async (
     passwordHash,
   };
   const user = await createUser(newUserData);
+  await redis.del(key).catch((error) => {
+    console.error("Failed to delete email verification token:", error);
+  });
   return user;
 };
 
@@ -100,7 +103,7 @@ export const loginUserService = async (
 ): Promise<UserWithToken> => {
   const row = await findUserWithPasswordByEmail(userData.email);
   if (!row) {
-    await argon2.verify(await dummyHash, userData.password); // Prevent timing attacks
+    await argon2.verify(await dummyHash, userData.password);
     throw appError("Invalid email or password", 401);
   }
   const { passwordHash, ...user } = row;
