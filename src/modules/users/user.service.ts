@@ -14,7 +14,7 @@ import { redis } from "../../configs/redis.config";
 import crypto from "crypto";
 import { pendingUserSchema } from "./user.schema";
 import { emailQueue } from "../../queues/email.queue";
-import { signAccessToken } from "../../shared/auth.shared";
+import { tokenService } from "../../shared/auth.shared";
 import { pendingUserKey } from "../../shared/verification-token.shared";
 
 const SEND_LIMIT_WINDOW_SECONDS = 60 * 60;
@@ -85,6 +85,6 @@ export const loginUserService = async (
 
   const isValidPassword = await argon2.verify(passwordHash, userData.password);
   if (!isValidPassword) throw appError("Invalid email or password", 401);
-  const accessToken = signAccessToken({ id: user.id });
+  const accessToken = tokenService.signAccessToken(user.id);
   return { user, accessToken };
 };

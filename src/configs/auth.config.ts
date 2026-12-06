@@ -5,6 +5,6 @@ if (!jwtSecret || jwtSecret.length < 32) {
 
 export const authConfig = {
   jwtSecret,
-  accessTokenTtlSeconds: Number(process.env.JWT_EXPIRES_IN_SECONDS) || 60 * 60,
+  accessTokenTtlSeconds: Number(process.env.JWT_EXPIRES_IN_SECONDS) || 15 * 60,
   cookieName: "access_token",
 };

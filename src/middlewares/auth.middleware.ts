@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import { authConfig } from "../configs/auth.config";
 import { AccessToken } from "../modules/users/types";
 import { appError } from "./errorHandler.middleware";
+import { tokenService } from "../shared/auth.shared";
 
 export const verifyAccessToken = (
   req: Request,
@@ -14,9 +15,7 @@ export const verifyAccessToken = (
     return next(appError("Invalid token", 401));
   }
   try {
-    const decoded = jwt.verify(accessToken, authConfig.jwtSecret, {
-      algorithms: ["HS256"],
-    });
+    const decoded = tokenService.verifyAccessToken(accessToken);
 
     if (typeof decoded === "string" || !decoded.id) {
       return next(appError("Invalid token", 401));
