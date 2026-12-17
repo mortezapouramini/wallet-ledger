@@ -5,6 +5,7 @@ import {
   registerUserSchema,
   verifyEmailSchema,
 } from "./user.schema";
+import type { Token } from "../../types/auth.types";
 
 export interface NewUserRecord {
   name: string;
@@ -20,10 +21,11 @@ export interface User {
 export interface UserWithPassword extends User {
   passwordHash: string;
 }
-export type AccessToken = string;
+
 export type UserWithToken = {
   user : User;
-  accessToken: AccessToken;
+  accessToken: Token;
+  refreshToken : Token
 };
 export type RegisterInput = z.infer<typeof registerUserSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;

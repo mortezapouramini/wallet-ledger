@@ -1,7 +1,6 @@
 import type {
   LoginInput,
   NewUserRecord,
-  PendingUserRecord,
   RegisterInput,
   User,
   UserWithToken,
@@ -49,7 +48,7 @@ export const registerUserService = async (
 
 export const verifyEmailService = async (
   input: VerifyEmailInput,
-): Promise<User> => {
+): Promise<UserWithToken> => {
   const key = pendingUserKey(input.token);
   const data = await redis.hGetAll(key);
   const parsed = pendingUserSchema.safeParse(data);
@@ -65,14 +64,15 @@ export const verifyEmailService = async (
     passwordHash,
   };
   const user = await createUser(newUserData);
+  const accessToken = tokenService.signAccessToken(user.id);
+  const refreshToken = tokenService.signRefreshToken(user.id);
   await redis.del(key).catch((error) => {
     console.error("Failed to delete email verification token:", error);
   });
-  return user;
+  return { user, accessToken, refreshToken };
 };
 
 const dummyHash = argon2.hash(crypto.randomBytes(16).toString("hex"));
-
 export const loginUserService = async (
   userData: LoginInput,
 ): Promise<UserWithToken> => {
@@ -86,5 +86,7 @@ export const loginUserService = async (
   const isValidPassword = await argon2.verify(passwordHash, userData.password);
   if (!isValidPassword) throw appError("Invalid email or password", 401);
   const accessToken = tokenService.signAccessToken(user.id);
-  return { user, accessToken };
+  const refreshToken = tokenService.signRefreshToken(user.id);
+
+  return { user, accessToken, refreshToken };
 };

@@ -1,16 +1,16 @@
 import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
 import { authConfig } from "../configs/auth.config";
-import { AccessToken } from "../modules/users/types";
 import { appError } from "./errorHandler.middleware";
 import { tokenService } from "../shared/auth.shared";
+import { Token } from "../types/auth.types";
 
 export const verifyAccessToken = (
   req: Request,
   res: Response,
   next: NextFunction,
 ): void => {
-  const accessToken: AccessToken | unknown = req.cookies[authConfig.cookieName];
+  const accessToken: Token | unknown = req.cookies[authConfig.cookieName];
   if (!accessToken || typeof accessToken !== "string") {
     return next(appError("Invalid token", 401));
   }

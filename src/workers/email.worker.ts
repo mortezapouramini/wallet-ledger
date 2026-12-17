@@ -4,7 +4,7 @@ import type { VerifyEmailJobData } from "../types/jobs.types";
 import { redisConnection } from "../configs/bullmq.config";
 import crypto from "crypto";
 import { redis } from "../configs/redis.config";
-import { findUserByEmail } from "../shared/repository.shared";
+import { isEmailRegistered } from "../shared/repository.shared";
 import { pendingUserKey } from "../shared/verification-token.shared";
 
 const PENDING_TTL_SECONDS = 15 * 60;
@@ -20,7 +20,7 @@ export const verifyEmailWorker = new Worker<
   "emails",
   async (job) => {
     const { name, email } = job.data;
-    if (await findUserByEmail(email)) return;
+    if (await isEmailRegistered(email)) return;
 
     let token = job.data.verificationToken;
     if (!token || !(await redis.exists(pendingUserKey(token)))) {

@@ -6,6 +6,6 @@ declare global {
       user: {
         id: string;
       };
-    }
+    };
   }
 }
